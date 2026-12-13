@@ -7,7 +7,9 @@ authors = [
     { name = "pthoughneigh", email = "69865425+pthoughneigh@users.noreply.github.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+]
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
@@ -47,6 +49,9 @@ python_version = "3.13"
 strict = true
 warn_unreachable = true
 files = ["src", "tests"]
+
+[tool.pydantic-mypy]
+init_typed = true  # check what goes into a model, not only what comes out
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
