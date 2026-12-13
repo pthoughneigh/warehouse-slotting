@@ -1,7 +1,7 @@
 [project]
 name = "slotting"
 version = "0.1.0"
-description = "Add your description here"
+description = "Storage and replenishment recommendations for a multi-hall pallet warehouse."
 readme = "README.md"
 authors = [
     { name = "pthoughneigh", email = "69865425+pthoughneigh@users.noreply.github.com" }
