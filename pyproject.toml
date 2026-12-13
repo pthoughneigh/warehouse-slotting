@@ -46,7 +46,7 @@ select = [
 python_version = "3.13"
 strict = true
 warn_unreachable = true
-files = ["src"]
+files = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
