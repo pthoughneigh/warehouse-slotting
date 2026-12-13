@@ -9,5 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
-# Enviroment file
+# Environment file
 .env
+
+# Test coverage reports
+.coverage
+htmlcov/
