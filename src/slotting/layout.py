@@ -1,7 +1,6 @@
 """Warehouse layout: halls of pallet racks as validated, immutable configuration."""
 
-from pydantic import BaseModel, ConfigDict, PositiveInt
-from pydantic import Field as Field
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 
 
 class LayoutModel(BaseModel):
