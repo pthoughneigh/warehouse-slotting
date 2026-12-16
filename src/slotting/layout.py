@@ -1,13 +1,18 @@
 """Warehouse layout: halls of pallet racks as validated, immutable configuration."""
 
 from pydantic import BaseModel, ConfigDict, PositiveInt
-from pydantic import Field as PydanticField
+from pydantic import Field as Field
 
 
-class RackRow(BaseModel):
-    """One rack row along an aisle: a number of positions, each with a number of levels."""
+class LayoutModel(BaseModel):
+    """Base for the layout models: immutable, and unknown fields are rejected."""
 
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", frozen=True)
+
+
+class RackRow(LayoutModel):
+    """One rack row along an aisle: a number of positions, each with a number of levels."""
+
     positions: PositiveInt
     levels: PositiveInt
 
@@ -17,12 +22,10 @@ class RackRow(BaseModel):
         return self.positions * self.levels
 
 
-class Aisle(BaseModel):
+class Aisle(LayoutModel):
     """One aisle: one or two rack rows facing it."""
 
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", frozen=True)
-
-    rack_rows: tuple[RackRow, ...] = PydanticField(min_length=1, max_length=2)
+    rack_rows: tuple[RackRow, ...] = Field(min_length=1, max_length=2)
 
     @property
     def capacity(self) -> int:
@@ -30,13 +33,11 @@ class Aisle(BaseModel):
         return sum(row.capacity for row in self.rack_rows)
 
 
-class Hall(BaseModel):
+class Hall(LayoutModel):
     """One hall: its aisles in order, each with its own rack rows."""
 
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", frozen=True)
-
     name: str
-    aisles: tuple[Aisle, ...] = PydanticField(min_length=1)
+    aisles: tuple[Aisle, ...] = Field(min_length=1)
     dangerous_goods: bool = False
 
     @property
