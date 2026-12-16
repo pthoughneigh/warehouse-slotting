@@ -35,7 +35,7 @@ class Aisle(LayoutModel):
 class Hall(LayoutModel):
     """One hall: its aisles in order, each with its own rack rows."""
 
-    name: str
+    name: str = Field(min_length=1)
     aisles: tuple[Aisle, ...] = Field(min_length=1)
     dangerous_goods: bool = False
 

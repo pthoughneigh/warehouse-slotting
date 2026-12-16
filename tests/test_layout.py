@@ -88,3 +88,27 @@ def test_hall_cannot_be_changed_after_creation() -> None:
     assert errors[0]["loc"] == ("name",)
 
     assert hall.name == "Hall1"
+
+
+@pytest.mark.parametrize(
+    ("name", "expected_type"),
+    [
+        ("", "string_too_short"),
+        ("   ", "string_too_short"),
+    ],
+)
+def test_hall_needs_a_name_that_is_not_empty_or_only_spaces(
+    name: str,
+    expected_type: str,
+) -> None:
+    """A hall needs a name that is not empty or only spaces."""
+
+    with pytest.raises(ValidationError) as excinfo:
+        Hall(name=name, aisles=(Aisle(rack_rows=(FULL_ROW,)),))
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["ctx"]["min_length"] == 1
+    assert errors[0]["type"] == expected_type
+    assert errors[0]["loc"] == ("name",)
