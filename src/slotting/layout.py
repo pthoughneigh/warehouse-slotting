@@ -1,6 +1,6 @@
 """Warehouse layout: halls of pallet racks as validated, immutable configuration."""
 
-from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, PositiveInt
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt
 
 
 class LayoutModel(BaseModel):
@@ -12,7 +12,7 @@ class LayoutModel(BaseModel):
 class Passage(LayoutModel):
     """A passage under a rack row: level 0 is missing at width positions, from start on."""
 
-    start: NonNegativeInt
+    start: PositiveInt
     width: PositiveInt = 3
 
 
