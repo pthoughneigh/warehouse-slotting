@@ -134,7 +134,8 @@ def test_passages_reduce_rack_row_capacity(
 
 
 def test_passage_may_end_exactly_at_the_last_position() -> None:
-    RackRow(positions=37, levels=8, passages=(Passage(start=35, width=3),))
+    rack_row = RackRow(positions=37, levels=8, passages=(Passage(start=35, width=3),))
+    assert rack_row.capacity == 293
 
 
 @pytest.mark.parametrize(
