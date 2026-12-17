@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from slotting.layout import Aisle, Hall, RackRow
+from slotting.layout import Aisle, Hall, Passage, RackRow
 
 FULL_ROW = RackRow(levels=8, positions=37)
 LONG_ROW = RackRow(levels=8, positions=34)
@@ -91,15 +91,11 @@ def test_hall_cannot_be_changed_after_creation() -> None:
 
 
 @pytest.mark.parametrize(
-    ("name", "expected_type"),
-    [
-        ("", "string_too_short"),
-        ("   ", "string_too_short"),
-    ],
+    "name",
+    ["", "   "],
 )
 def test_hall_needs_a_name_that_is_not_empty_or_only_spaces(
     name: str,
-    expected_type: str,
 ) -> None:
     """A hall needs a name that is not empty or only spaces."""
 
@@ -110,5 +106,28 @@ def test_hall_needs_a_name_that_is_not_empty_or_only_spaces(
 
     assert len(errors) == 1
     assert errors[0]["ctx"]["min_length"] == 1
-    assert errors[0]["type"] == expected_type
+    assert errors[0]["type"] == "string_too_short"
     assert errors[0]["loc"] == ("name",)
+
+
+@pytest.mark.parametrize(
+    ("passages", "expected_capacity"),
+    [
+        ((), 296),
+        ((Passage(start=10),), 293),
+        (
+            (
+                Passage(start=10),
+                Passage(start=20, width=4),
+            ),
+            289,
+        ),
+    ],
+)
+def test_passages_reduce_aisle_capacity(
+    passages: tuple[Passage, ...], expected_capacity: int
+) -> None:
+    """Each passage takes its width in positions away from level 0."""
+
+    aisle = Aisle(rack_rows=(RackRow(positions=37, levels=8, passages=passages),))
+    assert aisle.capacity == expected_capacity

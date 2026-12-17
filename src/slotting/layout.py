@@ -1,6 +1,6 @@
 """Warehouse layout: halls of pallet racks as validated, immutable configuration."""
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt
+from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, PositiveInt
 
 
 class LayoutModel(BaseModel):
@@ -9,16 +9,24 @@ class LayoutModel(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", frozen=True)
 
 
+class Passage(LayoutModel):
+    """A passage under a rack row: level 0 is missing at width positions, from start on."""
+
+    start: NonNegativeInt
+    width: PositiveInt = 3
+
+
 class RackRow(LayoutModel):
-    """One rack row along an aisle: a number of positions, each with a number of levels."""
+    """One rack row along an aisle: positions side by side, levels counted from 0 at the floor."""
 
     positions: PositiveInt
     levels: PositiveInt
+    passages: tuple[Passage, ...] = ()
 
     @property
     def capacity(self) -> int:
-        """Pallet positions in the row: positions x levels."""
-        return self.positions * self.levels
+        """Pallet positions in the row: positions x levels, minus level 0 under each passage."""
+        return self.positions * self.levels - sum(passage.width for passage in self.passages)
 
 
 class Aisle(LayoutModel):
