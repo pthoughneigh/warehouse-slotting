@@ -47,10 +47,10 @@ class RackRow(LayoutModel):
     @model_validator(mode="after")
     def check_passages_do_not_overlap(self) -> Self:
         """Reject passages that share a position."""
-        passages_sorted = sorted(self.passages, key=lambda x: x.start)
+        passages_sorted = sorted(self.passages, key=lambda passage: passage.start)
         for first, second in pairwise(passages_sorted):
             if first.start + first.width - 1 >= second.start:
-                raise ValueError(f"Passages from position {first.start} and {second.start} overlap")
+                raise ValueError(f"passages from position {first.start} and {second.start} overlap")
 
         return self
 
