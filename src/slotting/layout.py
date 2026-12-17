@@ -1,5 +1,6 @@
 """Warehouse layout: halls of pallet racks as validated, immutable configuration."""
 
+from itertools import pairwise
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
@@ -40,6 +41,16 @@ class RackRow(LayoutModel):
                     f"passage from position {passage.start} with width {passage.width} "
                     f"does not fit in {self.positions} positions"
                 )
+
+        return self
+
+    @model_validator(mode="after")
+    def check_passages_do_not_overlap(self) -> Self:
+        """Reject passages that share a position."""
+        passages_sorted = sorted(self.passages, key=lambda x: x.start)
+        for first, second in pairwise(passages_sorted):
+            if first.start + first.width - 1 >= second.start:
+                raise ValueError(f"Passages from position {first.start} and {second.start} overlap")
 
         return self
 

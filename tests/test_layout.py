@@ -134,6 +134,7 @@ def test_passages_reduce_rack_row_capacity(
 
 
 def test_passage_may_end_exactly_at_the_last_position() -> None:
+    """A passage may end exactly at the last position."""
     rack_row = RackRow(positions=37, levels=8, passages=(Passage(start=35, width=3),))
     assert rack_row.capacity == 293
 
@@ -158,3 +159,38 @@ def test_passage_that_runs_past_the_last_position_is_rejected(
     assert errors[0]["type"] == "value_error"
     assert errors[0]["loc"] == ()
     assert "does not fit" in errors[0]["msg"]
+
+
+def test_adjacent_passages_are_allowed() -> None:
+    """Passages may stand side by side."""
+    rack_row = RackRow(
+        positions=37,
+        levels=8,
+        passages=(
+            Passage(start=10, width=3),
+            Passage(start=13, width=3),
+        ),
+    )
+    assert rack_row.capacity == 290
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (Passage(start=10, width=3), Passage(start=12, width=3)),
+        (Passage(start=10, width=3), Passage(start=10, width=3)),
+        (Passage(start=10, width=5), Passage(start=11, width=2)),
+        (Passage(start=12, width=3), Passage(start=10, width=3)),
+    ],
+)
+def test_overlapping_passages_are_rejected(first: Passage, second: Passage) -> None:
+    """Passages that share a position are rejected."""
+    with pytest.raises(ValidationError) as excinfo:
+        RackRow(positions=37, levels=8, passages=(first, second))
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["type"] == "value_error"
+    assert errors[0]["loc"] == ()
+    assert "overlap" in errors[0]["msg"]
