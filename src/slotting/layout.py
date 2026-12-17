@@ -10,14 +10,14 @@ class LayoutModel(BaseModel):
 
 
 class Passage(LayoutModel):
-    """A passage under a rack row: level 0 is missing at width positions, from start on."""
+    """A passage under a rack row: level 1 is missing at width positions, from start on."""
 
     start: PositiveInt
     width: PositiveInt = 3
 
 
 class RackRow(LayoutModel):
-    """One rack row along an aisle: positions numbered from 1, levels from 0 at the floor."""
+    """One rack row along an aisle: positions and levels numbered from 1, level 1 at the floor."""
 
     positions: PositiveInt
     levels: PositiveInt
@@ -25,7 +25,7 @@ class RackRow(LayoutModel):
 
     @property
     def capacity(self) -> int:
-        """Pallet positions in the row: positions x levels, minus level 0 under each passage."""
+        """Pallet positions in the row: positions x levels, minus level 1 under each passage."""
         return self.positions * self.levels - sum(passage.width for passage in self.passages)
 
 

@@ -127,7 +127,7 @@ def test_hall_needs_a_name_that_is_not_empty_or_only_spaces(
 def test_passages_reduce_aisle_capacity(
     passages: tuple[Passage, ...], expected_capacity: int
 ) -> None:
-    """Each passage takes its width in positions away from level 0."""
+    """Each passage takes its width in positions away from level 1."""
 
     aisle = Aisle(rack_rows=(RackRow(positions=37, levels=8, passages=passages),))
     assert aisle.capacity == expected_capacity
