@@ -17,7 +17,7 @@ class Passage(LayoutModel):
 
 
 class RackRow(LayoutModel):
-    """One rack row along an aisle: positions side by side, levels counted from 0 at the floor."""
+    """One rack row along an aisle: positions numbered from 1, levels from 0 at the floor."""
 
     positions: PositiveInt
     levels: PositiveInt
