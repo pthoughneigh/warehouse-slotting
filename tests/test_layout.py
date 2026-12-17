@@ -124,10 +124,36 @@ def test_hall_needs_a_name_that_is_not_empty_or_only_spaces(
         ),
     ],
 )
-def test_passages_reduce_aisle_capacity(
+def test_passages_reduce_rack_row_capacity(
     passages: tuple[Passage, ...], expected_capacity: int
 ) -> None:
     """Each passage takes its width in positions away from level 1."""
 
-    aisle = Aisle(rack_rows=(RackRow(positions=37, levels=8, passages=passages),))
-    assert aisle.capacity == expected_capacity
+    rack_row = RackRow(positions=37, levels=8, passages=passages)
+    assert rack_row.capacity == expected_capacity
+
+
+def test_passage_may_end_exactly_at_the_last_position() -> None:
+    RackRow(positions=37, levels=8, passages=(Passage(start=35, width=3),))
+
+
+@pytest.mark.parametrize(
+    ("passage_start", "passage_width"),
+    [(36, 3), (1, 38), (38, 1)],
+)
+def test_passage_that_runs_past_the_last_position_is_rejected(
+    passage_start: int, passage_width: int
+) -> None:
+    """A passage that runs past the last position is rejected."""
+
+    with pytest.raises(ValidationError) as excinfo:
+        RackRow(
+            positions=37, levels=8, passages=(Passage(start=passage_start, width=passage_width),)
+        )
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["type"] == "value_error"
+    assert errors[0]["loc"] == ()
+    assert "does not fit" in errors[0]["msg"]

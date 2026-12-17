@@ -1,6 +1,8 @@
 """Warehouse layout: halls of pallet racks as validated, immutable configuration."""
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
 
 class LayoutModel(BaseModel):
@@ -27,6 +29,19 @@ class RackRow(LayoutModel):
     def capacity(self) -> int:
         """Pallet positions in the row: positions x levels, minus level 1 under each passage."""
         return self.positions * self.levels - sum(passage.width for passage in self.passages)
+
+    @model_validator(mode="after")
+    def check_passages_fit_in_row(self) -> Self:
+        """Reject a passage that runs past the last position of the row."""
+
+        for passage in self.passages:
+            if passage.start + passage.width - 1 > self.positions:
+                raise ValueError(
+                    f"passage from position {passage.start} with width {passage.width} "
+                    f"does not fit in {self.positions} positions"
+                )
+
+        return self
 
 
 class Aisle(LayoutModel):
