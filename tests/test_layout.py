@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from slotting.layout import Aisle, Hall, Passage, RackRow
+from slotting.layout import Aisle, Hall, HandoverZone, Passage, RackRow
 
 FULL_ROW = RackRow(levels=8, positions=37)
 LONG_ROW = RackRow(levels=8, positions=34)
@@ -194,3 +194,25 @@ def test_overlapping_passages_are_rejected(first: Passage, second: Passage) -> N
     assert errors[0]["type"] == "value_error"
     assert errors[0]["loc"] == ()
     assert "overlap" in errors[0]["msg"]
+
+
+@pytest.mark.parametrize(
+    ("handover_zones", "expected_capacity"),
+    [
+        ((), 296),
+        ((HandoverZone(start=1),), 293),
+        (
+            (
+                HandoverZone(start=1),
+                HandoverZone(start=20, width=2),
+            ),
+            291,
+        ),
+    ],
+)
+def test_each_handover_zone_reduces_level_one_positions_by_its_width(
+    handover_zones: tuple[HandoverZone, ...], expected_capacity: int
+) -> None:
+    """each handover zone takes its width in positions away from level 1."""
+    rack_row = RackRow(positions=37, levels=8, handover_zones=handover_zones)
+    assert rack_row.capacity == expected_capacity

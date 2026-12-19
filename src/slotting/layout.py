@@ -20,7 +20,12 @@ class FloorSection(LayoutModel):
 
 
 class Passage(FloorSection):
-    """A passage under a rack row: level 1 is missing at width positions, from start on."""
+    """A passage under a rack row: no pallet place on level 1 at its positions."""
+
+
+class HandoverZone(FloorSection):
+    """A handover zone in a rack row: level 1 at its positions,
+    where pallets change from one truck to another."""
 
 
 class RackRow(LayoutModel):
@@ -29,11 +34,15 @@ class RackRow(LayoutModel):
     positions: PositiveInt
     levels: PositiveInt
     passages: tuple[Passage, ...] = ()
+    handover_zones: tuple[HandoverZone, ...] = ()
 
     @property
     def capacity(self) -> int:
-        """Pallet positions in the row: positions x levels, minus level 1 under each passage."""
-        return self.positions * self.levels - sum(passage.width for passage in self.passages)
+        """Pallet positions in the row:
+        positions x levels, minus level 1 under passages and in handover zones."""
+        return self.positions * self.levels - sum(
+            zone.width for zone in self.passages + self.handover_zones
+        )
 
     @model_validator(mode="after")
     def check_passages_fit_in_row(self) -> Self:
