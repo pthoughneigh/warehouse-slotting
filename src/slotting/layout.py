@@ -12,11 +12,15 @@ class LayoutModel(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid", frozen=True)
 
 
-class Passage(LayoutModel):
-    """A passage under a rack row: level 1 is missing at width positions, from start on."""
+class FloorSection(LayoutModel):
+    """A run of positions on level 1: from start on, width positions wide."""
 
     start: PositiveInt
     width: PositiveInt = 3
+
+
+class Passage(FloorSection):
+    """A passage under a rack row: level 1 is missing at width positions, from start on."""
 
 
 class RackRow(LayoutModel):
