@@ -213,6 +213,6 @@ def test_overlapping_passages_are_rejected(first: Passage, second: Passage) -> N
 def test_each_handover_zone_reduces_level_one_positions_by_its_width(
     handover_zones: tuple[HandoverZone, ...], expected_capacity: int
 ) -> None:
-    """each handover zone takes its width in positions away from level 1."""
+    """Each handover zone takes its width in positions away from level 1."""
     rack_row = RackRow(positions=37, levels=8, handover_zones=handover_zones)
     assert rack_row.capacity == expected_capacity

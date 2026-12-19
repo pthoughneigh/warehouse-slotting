@@ -24,8 +24,7 @@ class Passage(FloorSection):
 
 
 class HandoverZone(FloorSection):
-    """A handover zone in a rack row: level 1 at its positions,
-    where pallets change from one truck to another."""
+    """A handover zone in a rack row: level 1 at its positions, where pallets change trucks."""
 
 
 class RackRow(LayoutModel):
@@ -38,8 +37,7 @@ class RackRow(LayoutModel):
 
     @property
     def capacity(self) -> int:
-        """Pallet positions in the row:
-        positions x levels, minus level 1 under passages and in handover zones."""
+        """Pallet positions in the row: positions x levels, minus passages and handover zones."""
         return self.positions * self.levels - sum(
             zone.width for zone in self.passages + self.handover_zones
         )
