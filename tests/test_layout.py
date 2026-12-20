@@ -261,8 +261,8 @@ def test_handover_zone_and_a_passage_may_stand_side_by_side() -> None:
     assert rack_row.capacity == 290
 
 
-def test_warehouse_capacity_is_sum_of_hall_capacities() -> None:
-    """Warehouse capacity equals the sum of its hall capacities."""
+def test_warehouse_holds_the_sum_of_its_halls() -> None:
+    """A warehouse holds the sum of its halls."""
     warehouse = Warehouse(
         halls=(
             Hall(
@@ -320,11 +320,7 @@ def test_two_halls_with_the_same_name_rejected() -> None:
         )
     errors = excinfo.value.errors()
 
-    from pprint import pprint
-
-    pprint(errors)
-
     assert len(errors) == 1
     assert errors[0]["type"] == "value_error"
     assert errors[0]["loc"] == ()
-    assert "hall names used more than once" in errors[0]["msg"]
+    assert "hall names used more than once: Hall 1" in errors[0]["msg"]
