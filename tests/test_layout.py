@@ -216,3 +216,46 @@ def test_each_handover_zone_reduces_level_one_positions_by_its_width(
     """Each handover zone takes its width in positions away from level 1."""
     rack_row = RackRow(positions=37, levels=8, handover_zones=handover_zones)
     assert rack_row.capacity == expected_capacity
+
+
+def test_handover_zone_that_runs_past_the_last_position_is_rejected() -> None:
+    """A handover zone that runs past the last position is rejected."""
+    with pytest.raises(ValidationError) as excinfo:
+        RackRow(positions=37, levels=8, handover_zones=(HandoverZone(start=36, width=3),))
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["type"] == "value_error"
+    assert errors[0]["loc"] == ()
+    assert "does not fit" in errors[0]["msg"]
+
+
+def test_handover_zone_and_a_passage_share_a_position_rejected() -> None:
+    """A handover zone and a passage that share a position are rejected."""
+    with pytest.raises(ValidationError) as excinfo:
+        RackRow(
+            positions=37,
+            levels=8,
+            handover_zones=(HandoverZone(start=1, width=3),),
+            passages=(Passage(start=3, width=3),),
+        )
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["type"] == "value_error"
+    assert errors[0]["loc"] == ()
+    assert "overlap" in errors[0]["msg"]
+
+
+def test_handover_zone_and_a_passage_may_stand_side_by_side() -> None:
+    """A handover zone and a passage may stand side by side."""
+    rack_row = RackRow(
+        positions=37,
+        levels=8,
+        handover_zones=(HandoverZone(start=1, width=3),),
+        passages=(Passage(start=4, width=3),),
+    )
+
+    assert rack_row.capacity == 290

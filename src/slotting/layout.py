@@ -36,32 +36,37 @@ class RackRow(LayoutModel):
     handover_zones: tuple[HandoverZone, ...] = ()
 
     @property
+    def floor_sections(self) -> tuple[FloorSection, ...]:
+        """Passages and handover zones together: the parts of level 1 that store no pallets."""
+        return self.passages + self.handover_zones
+
+    @property
     def capacity(self) -> int:
         """Pallet positions in the row: positions x levels, minus passages and handover zones."""
-        return self.positions * self.levels - sum(
-            zone.width for zone in self.passages + self.handover_zones
-        )
+        return self.positions * self.levels - sum(section.width for section in self.floor_sections)
 
     @model_validator(mode="after")
-    def check_passages_fit_in_row(self) -> Self:
-        """Reject a passage that runs past the last position of the row."""
+    def check_floor_sections_fit_in_row(self) -> Self:
+        """Reject a passage or handover zone that runs past the last position of the row."""
 
-        for passage in self.passages:
-            if passage.start + passage.width - 1 > self.positions:
+        for section in self.floor_sections:
+            if section.start + section.width - 1 > self.positions:
                 raise ValueError(
-                    f"passage from position {passage.start} with width {passage.width} "
+                    f"floor section from position {section.start} with width {section.width} "
                     f"does not fit in {self.positions} positions"
                 )
 
         return self
 
     @model_validator(mode="after")
-    def check_passages_do_not_overlap(self) -> Self:
-        """Reject passages that share a position."""
-        passages_sorted = sorted(self.passages, key=lambda passage: passage.start)
-        for first, second in pairwise(passages_sorted):
+    def check_floor_sections_do_not_overlap(self) -> Self:
+        """Reject passages and handover zones that share a position."""
+        sections_sorted = sorted(self.floor_sections, key=lambda section: section.start)
+        for first, second in pairwise(sections_sorted):
             if first.start + first.width - 1 >= second.start:
-                raise ValueError(f"passages from position {first.start} and {second.start} overlap")
+                raise ValueError(
+                    f"floor sections from position {first.start} and {second.start} overlap"
+                )
 
         return self
 
