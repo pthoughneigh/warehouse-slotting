@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from slotting.layout import Aisle, Hall, HandoverZone, Passage, RackRow
+from slotting.layout import Aisle, Hall, HandoverZone, Passage, RackRow, Warehouse
 
 FULL_ROW = RackRow(levels=8, positions=37)
 LONG_ROW = RackRow(levels=8, positions=34)
@@ -259,3 +259,72 @@ def test_handover_zone_and_a_passage_may_stand_side_by_side() -> None:
     )
 
     assert rack_row.capacity == 290
+
+
+def test_warehouse_capacity_is_sum_of_hall_capacities() -> None:
+    """Warehouse capacity equals the sum of its hall capacities."""
+    warehouse = Warehouse(
+        halls=(
+            Hall(
+                name="A",
+                aisles=(
+                    Aisle(rack_rows=(FULL_ROW,)),
+                    Aisle(rack_rows=(SHORT_ROW,)),
+                ),
+            ),
+            Hall(
+                name="B",
+                aisles=(Aisle(rack_rows=(FULL_ROW,)),),
+            ),
+        ),
+    )
+
+    assert warehouse.capacity == 832
+
+
+def test_warehouse_needs_at_least_one_hall() -> None:
+    """A warehouse needs at least one hall."""
+    with pytest.raises(ValidationError) as excinfo:
+        Warehouse(halls=())
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["type"] == "too_short"
+    assert errors[0]["loc"] == ("halls",)
+    assert "at least 1 item" in errors[0]["msg"]
+
+
+def test_two_halls_with_the_same_name_rejected() -> None:
+    """Two halls with the same name are rejected."""
+    with pytest.raises(ValidationError) as excinfo:
+        Warehouse(
+            halls=(
+                Hall(
+                    name="Hall 1",
+                    aisles=(
+                        Aisle(
+                            rack_rows=(FULL_ROW,),
+                        ),
+                    ),
+                ),
+                Hall(
+                    name="Hall 1",
+                    aisles=(
+                        Aisle(
+                            rack_rows=(SHORT_ROW,),
+                        ),
+                    ),
+                ),
+            )
+        )
+    errors = excinfo.value.errors()
+
+    from pprint import pprint
+
+    pprint(errors)
+
+    assert len(errors) == 1
+    assert errors[0]["type"] == "value_error"
+    assert errors[0]["loc"] == ()
+    assert "hall names used more than once" in errors[0]["msg"]

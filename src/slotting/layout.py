@@ -1,5 +1,6 @@
 """Warehouse layout: halls of pallet racks as validated, immutable configuration."""
 
+from collections import Counter
 from itertools import pairwise
 from typing import Self
 
@@ -93,3 +94,24 @@ class Hall(LayoutModel):
     def capacity(self) -> int:
         """Pallet positions in the hall: the sum over its aisles."""
         return sum(aisle.capacity for aisle in self.aisles)
+
+
+class Warehouse(LayoutModel):
+    """The whole warehouse: its halls, each with a unique name."""
+
+    halls: tuple[Hall, ...] = Field(min_length=1)
+
+    @property
+    def capacity(self) -> int:
+        """Pallet positions in the warehouse: the sum over its halls."""
+        return sum(hall.capacity for hall in self.halls)
+
+    @model_validator(mode="after")
+    def check_hall_names_are_unique(self) -> Self:
+        """Reject halls that share a name."""
+        name_counts = Counter(hall.name for hall in self.halls)
+        duplicates = [name for name, count in name_counts.items() if count > 1]
+        if duplicates:
+            raise ValueError(f"hall names used more than once: {', '.join(duplicates)}")
+
+        return self
