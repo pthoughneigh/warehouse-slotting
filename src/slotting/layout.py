@@ -31,10 +31,10 @@ class HandoverZone(FloorSection):
 class RackRow(LayoutModel):
     """One rack row along an aisle: positions and levels numbered from 1, level 1 at the floor."""
 
-    positions: PositiveInt
-    levels: PositiveInt
     # three digits, the first is the hall
     number: int = Field(ge=100, le=999)
+    positions: PositiveInt
+    levels: PositiveInt
     passages: tuple[Passage, ...] = ()
     handover_zones: tuple[HandoverZone, ...] = ()
 

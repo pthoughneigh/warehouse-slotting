@@ -335,19 +335,19 @@ def test_two_halls_with_the_same_name_rejected() -> None:
 
 
 @pytest.mark.parametrize(
-    ("number", "err_type"),
+    ("number", "expected_type"),
     [
         (99, "greater_than_equal"),
         (1000, "less_than_equal"),
     ],
 )
-def test_rack_row_number_needs_three_digits(number: int, err_type: str) -> None:
+def test_rack_row_number_needs_three_digits(number: int, expected_type: str) -> None:
     """A rack row number needs three digits."""
     with pytest.raises(ValidationError) as excinfo:
-        RackRow(positions=37, levels=37, number=number)
+        RackRow(positions=37, levels=8, number=number)
 
     errors = excinfo.value.errors()
 
     assert len(errors) == 1
-    assert errors[0]["type"] == err_type
+    assert errors[0]["type"] == expected_type
     assert errors[0]["loc"] == ("number",)
