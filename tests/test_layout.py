@@ -5,9 +5,9 @@ from pydantic import ValidationError
 
 from slotting.layout import Aisle, Hall, HandoverZone, Passage, RackRow, Warehouse
 
-FULL_ROW = RackRow(levels=8, positions=37)
-LONG_ROW = RackRow(levels=8, positions=34)
-SHORT_ROW = RackRow(levels=8, positions=30)
+FULL_ROW = RackRow(levels=8, positions=37, number=105)
+LONG_ROW = RackRow(levels=8, positions=34, number=115)
+SHORT_ROW = RackRow(levels=8, positions=30, number=125)
 
 
 def test_rack_row_capacity_equals_levels_times_positions() -> None:
@@ -129,13 +129,13 @@ def test_passages_reduce_rack_row_capacity(
 ) -> None:
     """Each passage takes its width in positions away from level 1."""
 
-    rack_row = RackRow(positions=37, levels=8, passages=passages)
+    rack_row = RackRow(positions=37, levels=8, number=105, passages=passages)
     assert rack_row.capacity == expected_capacity
 
 
 def test_passage_may_end_exactly_at_the_last_position() -> None:
     """A passage may end exactly at the last position."""
-    rack_row = RackRow(positions=37, levels=8, passages=(Passage(start=35, width=3),))
+    rack_row = RackRow(positions=37, levels=8, number=105, passages=(Passage(start=35, width=3),))
     assert rack_row.capacity == 293
 
 
@@ -150,7 +150,10 @@ def test_passage_that_runs_past_the_last_position_is_rejected(
 
     with pytest.raises(ValidationError) as excinfo:
         RackRow(
-            positions=37, levels=8, passages=(Passage(start=passage_start, width=passage_width),)
+            positions=37,
+            levels=8,
+            number=105,
+            passages=(Passage(start=passage_start, width=passage_width),),
         )
 
     errors = excinfo.value.errors()
@@ -166,6 +169,7 @@ def test_adjacent_passages_are_allowed() -> None:
     rack_row = RackRow(
         positions=37,
         levels=8,
+        number=105,
         passages=(
             Passage(start=10, width=3),
             Passage(start=13, width=3),
@@ -186,7 +190,7 @@ def test_adjacent_passages_are_allowed() -> None:
 def test_overlapping_passages_are_rejected(first: Passage, second: Passage) -> None:
     """Passages that share a position are rejected."""
     with pytest.raises(ValidationError) as excinfo:
-        RackRow(positions=37, levels=8, passages=(first, second))
+        RackRow(positions=37, levels=8, number=105, passages=(first, second))
 
     errors = excinfo.value.errors()
 
@@ -214,14 +218,16 @@ def test_each_handover_zone_reduces_level_one_positions_by_its_width(
     handover_zones: tuple[HandoverZone, ...], expected_capacity: int
 ) -> None:
     """Each handover zone takes its width in positions away from level 1."""
-    rack_row = RackRow(positions=37, levels=8, handover_zones=handover_zones)
+    rack_row = RackRow(positions=37, levels=8, number=105, handover_zones=handover_zones)
     assert rack_row.capacity == expected_capacity
 
 
 def test_handover_zone_that_runs_past_the_last_position_is_rejected() -> None:
     """A handover zone that runs past the last position is rejected."""
     with pytest.raises(ValidationError) as excinfo:
-        RackRow(positions=37, levels=8, handover_zones=(HandoverZone(start=36, width=3),))
+        RackRow(
+            positions=37, levels=8, number=105, handover_zones=(HandoverZone(start=36, width=3),)
+        )
 
     errors = excinfo.value.errors()
 
@@ -237,6 +243,7 @@ def test_handover_zone_and_a_passage_share_a_position_rejected() -> None:
         RackRow(
             positions=37,
             levels=8,
+            number=105,
             handover_zones=(HandoverZone(start=1, width=3),),
             passages=(Passage(start=3, width=3),),
         )
@@ -254,6 +261,7 @@ def test_handover_zone_and_a_passage_may_stand_side_by_side() -> None:
     rack_row = RackRow(
         positions=37,
         levels=8,
+        number=105,
         handover_zones=(HandoverZone(start=1, width=3),),
         passages=(Passage(start=4, width=3),),
     )
@@ -324,3 +332,22 @@ def test_two_halls_with_the_same_name_rejected() -> None:
     assert errors[0]["type"] == "value_error"
     assert errors[0]["loc"] == ()
     assert "hall names used more than once: Hall 1" in errors[0]["msg"]
+
+
+@pytest.mark.parametrize(
+    ("number", "err_type"),
+    [
+        (99, "greater_than_equal"),
+        (1000, "less_than_equal"),
+    ],
+)
+def test_rack_row_number_needs_three_digits(number: int, err_type: str) -> None:
+    """A rack row number needs three digits."""
+    with pytest.raises(ValidationError) as excinfo:
+        RackRow(positions=37, levels=37, number=number)
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["type"] == err_type
+    assert errors[0]["loc"] == ("number",)

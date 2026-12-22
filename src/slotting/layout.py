@@ -33,6 +33,8 @@ class RackRow(LayoutModel):
 
     positions: PositiveInt
     levels: PositiveInt
+    # three digits, the first is the hall
+    number: int = Field(ge=100, le=999)
     passages: tuple[Passage, ...] = ()
     handover_zones: tuple[HandoverZone, ...] = ()
 
