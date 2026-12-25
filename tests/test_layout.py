@@ -282,7 +282,7 @@ def test_warehouse_holds_the_sum_of_its_halls() -> None:
             ),
             Hall(
                 name="B",
-                aisles=(Aisle(rack_rows=(FULL_ROW,)),),
+                aisles=(Aisle(rack_rows=(RackRow(number=205, positions=37, levels=8),)),),
             ),
         ),
     )
@@ -351,3 +351,45 @@ def test_rack_row_number_needs_three_digits(number: int, expected_type: str) -> 
     assert len(errors) == 1
     assert errors[0]["type"] == expected_type
     assert errors[0]["loc"] == ("number",)
+
+
+@pytest.mark.parametrize(
+    ("halls",),
+    [
+        (
+            (
+                Hall(
+                    name="Hall1",
+                    aisles=(
+                        Aisle(rack_rows=(FULL_ROW,)),
+                        Aisle(rack_rows=(FULL_ROW,)),
+                    ),
+                ),
+            ),
+        ),
+        (
+            (
+                Hall(name="Hall1", aisles=(Aisle(rack_rows=(FULL_ROW,)),)),
+                Hall(
+                    name="Hall2",
+                    aisles=(Aisle(rack_rows=(FULL_ROW,)),),
+                ),
+            ),
+        ),
+    ],
+)
+def test_rack_rows_with_the_same_number_are_rejected(halls: tuple[Hall, ...]) -> None:
+    """Two rack rows with the same number are rejected, in one hall or in two."""
+    with pytest.raises(ValidationError) as excinfo:
+        Warehouse(halls=halls)
+
+    errors = excinfo.value.errors()
+
+    from pprint import pprint
+
+    pprint(errors)
+
+    assert len(errors) == 1
+    assert errors[0]["loc"] == ()
+    assert errors[0]["type"] == "value_error"
+    assert "rack row numbers used more than once: 105" in errors[0]["msg"]

@@ -117,3 +117,20 @@ class Warehouse(LayoutModel):
             raise ValueError(f"hall names used more than once: {', '.join(duplicates)}")
 
         return self
+
+    @model_validator(mode="after")
+    def check_rack_row_numbers_are_unique(self) -> Self:
+        """Reject rack rows that share a number."""
+        row_number_counts = Counter(
+            rack_row.number
+            for halls in self.halls
+            for aisles in halls.aisles
+            for rack_row in aisles.rack_rows
+        )
+        duplicates = [
+            str(row_number) for row_number, count in row_number_counts.items() if count > 1
+        ]
+        if duplicates:
+            raise ValueError(f"rack row numbers used more than once: {','.join(duplicates)}")
+
+        return self
