@@ -2,7 +2,7 @@
 
 Recommends where each pallet should be stored and when to replenish, to cut forklift travel and picker waiting time in a multi-hall pallet warehouse.
 
-**Status:** early work in progress. The project skeleton (tooling, tests, CI) is in place; nothing described below is built yet.
+**Status:** early work in progress. The layout model is built and tested: halls, aisles and rack rows as validated configuration, and every storage location with its label. The simulation, forecasts and assistant described below are not built yet.
 
 ## The problem
 
