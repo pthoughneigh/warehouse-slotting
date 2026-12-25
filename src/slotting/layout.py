@@ -2,9 +2,11 @@
 
 from collections import Counter
 from itertools import pairwise
-from typing import Self
+from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
+
+RowNumber = Annotated[int, Field(ge=100, le=999)]
 
 
 class LayoutModel(BaseModel):
@@ -28,11 +30,24 @@ class HandoverZone(FloorSection):
     """A handover zone in a rack row: level 1 at its positions, where pallets change trucks."""
 
 
+class Location(LayoutModel):
+    """One pallet position in the warehouse: its rack row, position and level."""
+
+    row_number: RowNumber
+    position: int = Field(ge=1, le=999)
+    level: int = Field(ge=1, le=999)
+
+    @property
+    def label(self) -> str:
+        """The location number as printed on the rack label, such as 125-020-003."""
+        return f"{self.row_number:03}-{self.position:03}-{self.level:03}"
+
+
 class RackRow(LayoutModel):
     """One rack row along an aisle: positions and levels numbered from 1, level 1 at the floor."""
 
     # three digits, the first is the hall
-    number: int = Field(ge=100, le=999)
+    number: RowNumber
     positions: PositiveInt
     levels: PositiveInt
     passages: tuple[Passage, ...] = ()

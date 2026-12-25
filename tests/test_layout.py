@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from slotting.layout import Aisle, Hall, HandoverZone, Passage, RackRow, Warehouse
+from slotting.layout import Aisle, Hall, HandoverZone, Location, Passage, RackRow, Warehouse
 
 FULL_ROW = RackRow(levels=8, positions=37, number=105)
 LONG_ROW = RackRow(levels=8, positions=34, number=115)
@@ -389,3 +389,43 @@ def test_rack_rows_with_the_same_number_are_rejected(halls: tuple[Hall, ...]) ->
     assert errors[0]["loc"] == ()
     assert errors[0]["type"] == "value_error"
     assert "rack row numbers used more than once: 105" in errors[0]["msg"]
+
+
+@pytest.mark.parametrize(
+    ("row_number", "position", "level", "expected_label"),
+    [(125, 20, 3, "125-020-003"), (205, 100, 12, "205-100-012")],
+)
+def test_location_label_has_three_digits_per_part(
+    row_number: int, position: int, level: int, expected_label: str
+) -> None:
+    """Each part of a location label has three digits, with leading zeros."""
+    location = Location(row_number=row_number, position=position, level=level)
+
+    assert location.label == expected_label
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("row_number", 99),
+        ("row_number", 1000),
+        ("position", 0),
+        ("position", 1000),
+        ("level", 0),
+        ("level", 1000),
+    ],
+)
+def test_location_that_does_not_fit_the_label_is_rejected(
+    field: str,
+    value: int,
+) -> None:
+    values = {"row_number": 125, "position": 20, "level": 3}
+    values[field] = value
+
+    with pytest.raises(ValidationError) as excinfo:
+        Location(**values)
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["loc"] == (field,)
