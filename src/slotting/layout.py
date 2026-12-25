@@ -124,13 +124,13 @@ class Warehouse(LayoutModel):
         row_number_counts = Counter(
             rack_row.number
             for halls in self.halls
-            for aisles in halls.aisles
-            for rack_row in aisles.rack_rows
+            for aisle in halls.aisles
+            for rack_row in aisle.rack_rows
         )
         duplicates = [
             str(row_number) for row_number, count in row_number_counts.items() if count > 1
         ]
         if duplicates:
-            raise ValueError(f"rack row numbers used more than once: {','.join(duplicates)}")
+            raise ValueError(f"rack row numbers used more than once: {', '.join(duplicates)}")
 
         return self
