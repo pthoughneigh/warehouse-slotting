@@ -146,13 +146,7 @@ class Warehouse(LayoutModel):
     @property
     def locations(self) -> tuple[Location, ...]:
         """Every location of the warehouse that can store a pallet."""
-        return tuple(
-            location
-            for hall in self.halls
-            for aisle in hall.aisles
-            for rack_row in aisle.rack_rows
-            for location in rack_row.locations
-        )
+        return tuple(location for rack_row in self.rack_rows for location in rack_row.locations)
 
     @property
     def capacity(self) -> int:
@@ -172,12 +166,9 @@ class Warehouse(LayoutModel):
     @model_validator(mode="after")
     def check_rack_row_numbers_are_unique(self) -> Self:
         """Reject rack rows that share a number."""
-        row_number_counts = Counter(
-            rack_row.number
-            for hall in self.halls
-            for aisle in hall.aisles
-            for rack_row in aisle.rack_rows
-        )
+
+        row_number_counts = Counter(rack_row.number for rack_row in self.rack_rows)
+
         duplicates = [
             str(row_number) for row_number, count in row_number_counts.items() if count > 1
         ]
