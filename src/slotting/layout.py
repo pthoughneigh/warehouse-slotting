@@ -58,14 +58,14 @@ class RackRow(LayoutModel):
         """Every location of the row that can store a pallet."""
         unavailable_positions = {
             position
-            for section in self.passages + self.handover_zones
+            for section in self.floor_sections
             for position in range(section.start, section.start + section.width)
         }
 
         return tuple(
             Location(row_number=self.number, position=position, level=level)
-            for level in range(1, self.levels + 1)
             for position in range(1, self.positions + 1)
+            for level in range(1, self.levels + 1)
             if level > 1 or position not in unavailable_positions
         )
 

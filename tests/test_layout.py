@@ -445,7 +445,7 @@ def test_rack_row_lists_its_locations_without_level_one_under_a_passage() -> Non
     """A rack row lists its locations, without level 1 under a passage."""
 
     rack_row = RackRow(number=105, positions=3, levels=2, passages=(Passage(start=2, width=1),))
-    assert sorted([location.label for location in rack_row.locations]) == [
+    assert ([location.label for location in rack_row.locations]) == [
         "105-001-001",
         "105-001-002",
         "105-002-002",
