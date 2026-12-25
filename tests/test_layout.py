@@ -385,10 +385,6 @@ def test_rack_rows_with_the_same_number_are_rejected(halls: tuple[Hall, ...]) ->
 
     errors = excinfo.value.errors()
 
-    from pprint import pprint
-
-    pprint(errors)
-
     assert len(errors) == 1
     assert errors[0]["loc"] == ()
     assert errors[0]["type"] == "value_error"

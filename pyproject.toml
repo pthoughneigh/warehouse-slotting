@@ -42,6 +42,7 @@ select = [
     "PIE",   # flake8-pie: unnecessary pass and similar no-ops
     "PTH",   # prefer pathlib over os.path
     "RUF",   # Ruff's own rules
+    "T20",   # flake8-print: no print or pprint left behind
 ]
 
 [tool.mypy]
