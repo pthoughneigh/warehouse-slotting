@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
 # three digits, the first is the hall
 RowNumber = Annotated[int, Field(ge=100, le=999)]
+# numbered from 1, at most three digits on the label
 LabelNumber = Annotated[int, Field(ge=1, le=999)]
 
 
