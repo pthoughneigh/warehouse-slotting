@@ -7,6 +7,7 @@ from slotting.layout import (
     Aisle,
     Hall,
     HandoverZone,
+    LabelNumber,
     Location,
     Passage,
     RackRow,
@@ -476,3 +477,20 @@ def test_rack_row_has_as_many_locations_as_its_capacity(
         number=105, positions=37, levels=8, passages=passages, handover_zones=handover_zones
     )
     assert len(rack_row.locations) == rack_row.capacity
+
+
+@pytest.mark.parametrize(
+    ("positions", "levels", "expected_loc"),
+    [(0, 8, "positions"), (1000, 8, "positions"), (37, 0, "levels"), (37, 1000, "levels")],
+)
+def test_rack_row_needs_one_to_999_positions_and_levels(
+    positions: LabelNumber, levels: LabelNumber, expected_loc: str
+) -> None:
+    """A rack row needs 1 to 999 positions and levels."""
+    with pytest.raises(ValidationError) as excinfo:
+        RackRow(number=105, positions=positions, levels=levels)
+
+    errors = excinfo.value.errors()
+
+    assert len(errors) == 1
+    assert errors[0]["loc"] == (expected_loc,)

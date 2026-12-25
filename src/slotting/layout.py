@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
 # three digits, the first is the hall
 RowNumber = Annotated[int, Field(ge=100, le=999)]
+LabelNumber = Annotated[int, Field(ge=1, le=999)]
 
 
 class LayoutModel(BaseModel):
@@ -35,8 +36,8 @@ class Location(LayoutModel):
     """One pallet position in the warehouse: its rack row, position and level."""
 
     row_number: RowNumber
-    position: int = Field(ge=1, le=999)
-    level: int = Field(ge=1, le=999)
+    position: LabelNumber
+    level: LabelNumber
 
     @property
     def label(self) -> str:
@@ -48,8 +49,8 @@ class RackRow(LayoutModel):
     """One rack row along an aisle: positions and levels numbered from 1, level 1 at the floor."""
 
     number: RowNumber
-    positions: PositiveInt
-    levels: PositiveInt
+    positions: LabelNumber
+    levels: LabelNumber
     passages: tuple[Passage, ...] = ()
     handover_zones: tuple[HandoverZone, ...] = ()
 
