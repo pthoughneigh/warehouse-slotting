@@ -54,6 +54,22 @@ class RackRow(LayoutModel):
     handover_zones: tuple[HandoverZone, ...] = ()
 
     @property
+    def locations(self) -> tuple[Location, ...]:
+        """Every location of the row that can store a pallet."""
+        unavailable_positions = {
+            position
+            for section in self.passages + self.handover_zones
+            for position in range(section.start, section.start + section.width)
+        }
+
+        return tuple(
+            Location(row_number=self.number, position=position, level=level)
+            for level in range(1, self.levels + 1)
+            for position in range(1, self.positions + 1)
+            if level > 1 or position not in unavailable_positions
+        )
+
+    @property
     def floor_sections(self) -> tuple[FloorSection, ...]:
         """Passages and handover zones together: the parts of level 1 that store no pallets."""
         return self.passages + self.handover_zones

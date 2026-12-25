@@ -3,7 +3,15 @@
 import pytest
 from pydantic import ValidationError
 
-from slotting.layout import Aisle, Hall, HandoverZone, Location, Passage, RackRow, Warehouse
+from slotting.layout import (
+    Aisle,
+    Hall,
+    HandoverZone,
+    Location,
+    Passage,
+    RackRow,
+    Warehouse,
+)
 
 FULL_ROW = RackRow(levels=8, positions=37, number=105)
 LONG_ROW = RackRow(levels=8, positions=34, number=115)
@@ -431,3 +439,40 @@ def test_location_that_does_not_fit_the_label_is_rejected(
 
     assert len(errors) == 1
     assert errors[0]["loc"] == (field,)
+
+
+def test_rack_row_lists_its_locations_without_level_one_under_a_passage() -> None:
+    """A rack row lists its locations, without level 1 under a passage."""
+
+    rack_row = RackRow(number=105, positions=3, levels=2, passages=(Passage(start=2, width=1),))
+    assert sorted([location.label for location in rack_row.locations]) == [
+        "105-001-001",
+        "105-001-002",
+        "105-002-002",
+        "105-003-001",
+        "105-003-002",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("passages", "handover_zones"),
+    [
+        ((), ()),
+        (
+            (Passage(start=10),),
+            (),
+        ),
+        (
+            (Passage(start=35),),
+            (HandoverZone(start=1),),
+        ),
+    ],
+)
+def test_rack_row_has_as_many_locations_as_its_capacity(
+    passages: tuple[Passage, ...], handover_zones: tuple[HandoverZone, ...]
+) -> None:
+    """A rack row has exactly as many locations as its capacity."""
+    rack_row = RackRow(
+        number=105, positions=37, levels=8, passages=passages, handover_zones=handover_zones
+    )
+    assert len(rack_row.locations) == rack_row.capacity
