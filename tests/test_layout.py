@@ -419,6 +419,8 @@ def test_location_that_does_not_fit_the_label_is_rejected(
     field: str,
     value: int,
 ) -> None:
+    """A row number, position or level that does not fit the label is rejected."""
+
     values = {"row_number": 125, "position": 20, "level": 3}
     values[field] = value
 

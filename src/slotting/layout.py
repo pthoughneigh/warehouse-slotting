@@ -6,6 +6,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
+# three digits, the first is the hall
 RowNumber = Annotated[int, Field(ge=100, le=999)]
 
 
@@ -46,7 +47,6 @@ class Location(LayoutModel):
 class RackRow(LayoutModel):
     """One rack row along an aisle: positions and levels numbered from 1, level 1 at the floor."""
 
-    # three digits, the first is the hall
     number: RowNumber
     positions: PositiveInt
     levels: PositiveInt
@@ -138,8 +138,8 @@ class Warehouse(LayoutModel):
         """Reject rack rows that share a number."""
         row_number_counts = Counter(
             rack_row.number
-            for halls in self.halls
-            for aisle in halls.aisles
+            for hall in self.halls
+            for aisle in hall.aisles
             for rack_row in aisle.rack_rows
         )
         duplicates = [
