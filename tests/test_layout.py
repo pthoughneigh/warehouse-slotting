@@ -17,6 +17,22 @@ FULL_ROW = RackRow(levels=8, positions=37, number=105)
 LONG_ROW = RackRow(levels=8, positions=34, number=115)
 SHORT_ROW = RackRow(levels=8, positions=30, number=125)
 
+WAREHOUSE = Warehouse(
+    halls=(
+        Hall(
+            name="A",
+            aisles=(
+                Aisle(rack_rows=(FULL_ROW,)),
+                Aisle(rack_rows=(SHORT_ROW,)),
+            ),
+        ),
+        Hall(
+            name="B",
+            aisles=(Aisle(rack_rows=(RackRow(number=205, positions=37, levels=8),)),),
+        ),
+    ),
+)
+
 
 def test_rack_row_capacity_equals_levels_times_positions() -> None:
     """A rack row holds positions x levels pallets."""
@@ -279,21 +295,7 @@ def test_handover_zone_and_a_passage_may_stand_side_by_side() -> None:
 
 def test_warehouse_holds_the_sum_of_its_halls() -> None:
     """A warehouse holds the sum of its halls."""
-    warehouse = Warehouse(
-        halls=(
-            Hall(
-                name="A",
-                aisles=(
-                    Aisle(rack_rows=(FULL_ROW,)),
-                    Aisle(rack_rows=(SHORT_ROW,)),
-                ),
-            ),
-            Hall(
-                name="B",
-                aisles=(Aisle(rack_rows=(RackRow(number=205, positions=37, levels=8),)),),
-            ),
-        ),
-    )
+    warehouse = WAREHOUSE
 
     assert warehouse.capacity == 832
 
@@ -493,3 +495,13 @@ def test_rack_row_needs_one_to_999_positions_and_levels(
 
     assert len(errors) == 1
     assert errors[0]["loc"] == (expected_loc,)
+
+
+def test_every_location_in_a_warehouse_has_its_own_label() -> None:
+    """Every location in a warehouse has its own label."""
+    warehouse = WAREHOUSE
+
+    labels = [location.label for location in warehouse.locations]
+
+    assert len(labels) == 832
+    assert len(set(labels)) == 832

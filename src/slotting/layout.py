@@ -137,6 +137,24 @@ class Warehouse(LayoutModel):
     halls: tuple[Hall, ...] = Field(min_length=1)
 
     @property
+    def rack_rows(self) -> tuple[RackRow, ...]:
+        """All rack rows of the warehouse, hall by hall and aisle by aisle."""
+        return tuple(
+            rack_row for hall in self.halls for aisle in hall.aisles for rack_row in aisle.rack_rows
+        )
+
+    @property
+    def locations(self) -> tuple[Location, ...]:
+        """Every location of the warehouse that can store a pallet."""
+        return tuple(
+            location
+            for hall in self.halls
+            for aisle in hall.aisles
+            for rack_row in aisle.rack_rows
+            for location in rack_row.locations
+        )
+
+    @property
     def capacity(self) -> int:
         """Pallet positions in the warehouse: the sum over its halls."""
         return sum(hall.capacity for hall in self.halls)
